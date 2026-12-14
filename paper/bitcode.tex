@@ -1,0 +1,152 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\definecolor{bcorange}{HTML}{FE7701}
+\hypersetup{colorlinks=true,linkcolor=bcorange,urlcolor=bcorange,citecolor=bcorange}
+\titleformat{\section}{\normalfont\large\bfseries}{\color{bcorange}\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\color{bcorange}\thesubsection}{0.6em}{}
+\setlist{nosep,leftmargin=1.2em}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\Zn}{\mathbb{Z}_n}
+
+\title{\vspace{-1.5em}{\color{bcorange}\rule{\linewidth}{2pt}}\\[0.6em]
+\textbf{Bitcode: Solana Tokens Encrypted to Bitcoin Keys}\\[0.3em]
+\large Specification and Reference Implementation, v0.4}
+\author{The Bitcode Authors\\\small\url{https://github.com/sumjainceo/bitcode}}
+\date{December 2026 \quad--\quad Draft, not peer reviewed}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe Bitcode, a scheme for issuing fungible tokens on Solana that are bound to
+Bitcoin cryptography at three points. Issuance is authorized by a BIP-137 signature from a
+Bitcoin key and verified on-chain with the \texttt{secp256k1\_recover} syscall. Holder
+balances are exponential-ElGamal ciphertexts over secp256k1 addressed to Bitcoin public
+keys, so the key that controls a user's bitcoin also opens their token balance, and the
+program updates balances homomorphically. Issuance manifests are aggregated per epoch into a
+domain-separated Merkle tree whose root is committed to Bitcoin in a 41-byte
+\texttt{OP\_RETURN}. Each token is priced against wrapped BTC by a virtual-reserve
+constant-product curve. We give the constructions, the wire formats, a security discussion
+including the current trust assumption on transfer proofs, and measurements of the Rust
+reference implementation.
+\end{abstract}
+
+\section{Introduction}
+Solana offers sub-second settlement; Bitcoin offers the most widely held keys and the most
+conservative ledger. Existing designs connect the two by moving value across a bridge. Bitcode
+instead reuses Bitcoin's \emph{keys} and \emph{chain} without moving bitcoin: keys authorize
+and decrypt, the chain timestamps. The contribution is an integration, not a new primitive:
+every cryptographic component is standard, and the design goal is that each can be verified
+with existing Bitcoin tooling.
+
+\section{Preliminaries}
+Let $\G$ be the secp256k1 group of prime order $n$ with generator $G$. A Bitcoin key pair is
+$(sk, P=sk\cdot G)$, $sk\in\Zn^{*}$. $H$ denotes SHA-256 and $H^2$ double SHA-256.
+Compressed SEC1 encodings are 33 bytes.
+
+\section{Construction}
+\subsection{Bitcode Encryption (BCE)}
+For a message $m\in[0,2^{32})$ and fresh $r\xleftarrow{\$}\Zn^{*}$:
+\[
+\mathsf{Enc}_P(m;r)=(R,S)=(r\cdot G,\; m\cdot G + r\cdot P).
+\]
+Ciphertexts add component-wise: $\mathsf{Enc}_P(a;r_1)\oplus\mathsf{Enc}_P(b;r_2)=
+\mathsf{Enc}_P(a+b;r_1+r_2)$. A public deposit of $m$ maps $(R,S)\mapsto(R,S+m\cdot G)$.
+Decryption computes $M=S-sk\cdot R=m\cdot G$ and solves the bounded discrete logarithm with
+baby-step giant-step using a table of $2^{16}$ points. Ciphertexts serialize to 66 bytes;
+the identity is encoded as 33 zero bytes.
+
+\paragraph{Transfers.} To move $m$ from $A$ to $B$, the client samples one $r$ and forms
+$\delta=\mathsf{Enc}_{P_A}(m;r)$ and $\gamma=\mathsf{Enc}_{P_B}(m;r)$. The program requires
+$\delta.R=\gamma.R$, a BIP-137 signature by $P_A$ over
+$(\textit{from},\textit{to},\textit{nonce},\delta,\gamma)$, and updates
+$C_A\leftarrow C_A\ominus\delta$, $C_B\leftarrow C_B\oplus\gamma$.
+
+\subsection{Issuance}
+A manifest is the canonical encoding \texttt{"BCM1}$\|$creator$\|$mint$\|$ name$\|$symbol$\|$uri$\|P\|$slot, and
+$d=H(\text{manifest})$. The creator signs the text
+\texttt{Bitcode launch approval v1 / mint / manifest} with a standard wallet;
+the digest is
+\[\begin{aligned}H^2\big(&\texttt{varint}(24)\,\|\,\texttt{"Bitcoin Signed Message:\textbackslash n"}\\&\|\,\texttt{varint}(\ell)\,\|\,\text{msg}\big).\end{aligned}\]
+The program recovers the key, compares it with $P$, mints a fixed supply of $10^{9}$
+tokens and sets the mint authority to \texttt{None}.
+
+\subsection{Anchoring}
+Leaves are $H(\texttt{0x00}\|x)$, inner nodes $H(\texttt{0x01}\|l\|r)$; an odd final node is
+promoted. The payload \texttt{"BTCD"}$\|$\texttt{0x01}$\|$epoch$_{32}\|$root is 41 bytes, carried
+as \texttt{OP\_RETURN OP\_PUSHBYTES\_41}.
+
+\subsection{BTC pair}
+With virtual reserves $(x,y)$ in satoshis and token base units, $k=xy$. A buy of net $\Delta x$
+yields $\Delta y = y-\lceil k/(x+\Delta x)\rceil$. Fees are charged in basis points and rounded
+up; outputs are rounded down, so $k$ is non-decreasing. Initial $(x,y)=(0.3\,\text{BTC},
+1.073\times10^{9})$; $8\times10^{8}$ tokens are sold on the curve, which graduates at
+$\approx0.879$ BTC of real reserve.
+
+\section{Security discussion}
+\begin{itemize}
+\item \textbf{Confidentiality.} BCE is IND-CPA under DDH in secp256k1, as for textbook
+ElGamal~\cite{elgamal}. Re-using $r$ across the two legs of a transfer reveals that both
+encrypt the same plaintext, which is intended.
+\item \textbf{Authorization.} Issuance and transfers inherit EUF-CMA of ECDSA on secp256k1.
+Transfer intents include a per-vault nonce to prevent replay.
+\item \textbf{Integrity of transfers (open).} Soundness requires proving that $\delta$ and
+$\gamma$ encrypt the same $m$ under different keys and that $C_A\ominus\delta$ encrypts a
+non-negative value. v0.4 delegates this check to an attestor key; v0.6 replaces it with
+sigma-protocol equality proofs and range proofs~\cite{bulletproofs}, following
+Zether~\cite{zether}.
+\item \textbf{Linkability.} Vault addresses derive from $P$; fresh keys give unlinkability.
+\item \textbf{Anchors} prove existence before a Bitcoin block, nothing more~\cite{ots}.
+\end{itemize}
+
+\section{Implementation and evaluation}
+The reference implementation is a \texttt{no\_std}-ready Rust crate shared with an Anchor
+program, and a TypeScript SDK checked against Rust-generated vectors in CI. Table~\ref{tab:bench}
+reports single-threaded release timings on a 2-vCPU cloud container.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lr}\toprule
+Operation & Time\\\midrule
+BCE encrypt & 166\,\textmu s\\
+BCE homomorphic add & 0.57\,\textmu s\\
+BCE decrypt, $m\approx2^{17}$ & 119\,\textmu s\\
+BCE decrypt, $m\approx2^{32}$ (worst) & 562\,ms\\
+BIP-137 verify (recover) & 193\,\textmu s\\
+Merkle tree, 1024 leaves & 200\,\textmu s\\
+Curve quote & 11\,ns\\\bottomrule
+\end{tabular}
+\caption{Reference implementation timings.}\label{tab:bench}
+\end{table}
+
+The test suite comprises 35 unit tests, 5 property-based tests over 256 random cases each,
+20 SDK tests and 4 CLI tests.
+
+\section{Related work}
+Solana's Token-2022 confidential transfer extension uses twisted ElGamal over Curve25519 with
+zero-knowledge proofs~\cite{t22}; Bitcode differs by encrypting to secp256k1 keys so that
+Bitcoin wallets hold the decryption capability. Zether~\cite{zether} introduced
+account-based confidential payments with ElGamal and $\Sigma$-Bullets. OpenTimestamps~\cite{ots}
+popularized Bitcoin commitments of Merkle roots. BIP-137~\cite{bip137} standardizes signed
+messages across address types.
+
+\section{Status}
+Bitcode is pre-audit, devnet-stage software. No mainnet deployment or token is claimed by this
+document. Public on-chain records are listed in the repository's evidence register.
+
+\begin{thebibliography}{9}\small
+\bibitem{elgamal} T.~ElGamal. A public key cryptosystem and a signature scheme based on discrete logarithms. \emph{IEEE Trans. Inf. Theory}, 1985.
+\bibitem{zether} B.~B\"unz, S.~Agrawal, M.~Zamani, D.~Boneh. Zether: Towards privacy in a smart contract world. \emph{FC}, 2020.
+\bibitem{bulletproofs} B.~B\"unz et al. Bulletproofs: Short proofs for confidential transactions and more. \emph{IEEE S\&P}, 2018.
+\bibitem{ots} P.~Todd. OpenTimestamps: Scalable, trust-minimized, distributed timestamping with Bitcoin. 2016.
+\bibitem{bip137} C.~Barber. BIP-137: Signatures of messages using private keys. 2019.
+\bibitem{t22} Solana Foundation. Token-2022 confidential transfer extension. Documentation.
+\end{thebibliography}
+\end{document}
