@@ -1,291 +1,293 @@
-<p align="center">
-  <img src="assets/brand/bitcode-banner.png" alt="bitcode — Solana tokens, encrypted to Bitcoin keys" width="100%">
-</p>
+<a href="assets/film/bitcode-film.mp4"><img src="assets/visuals/hero.jpg" alt="bitcode" width="100%"></a>
+
+<img src="assets/figures/datasheet.svg" alt="secp256k1 · 66-byte ciphertext · 41-byte anchor · BIP-137 · fixed supply · BTC quote · v0.4 devnet" width="100%">
+
+<p align="right"><sub>
+<a href="#abstract">ABSTRACT</a>&ensp;·&ensp;<a href="#1-three-bindings">BINDINGS</a>&ensp;·&ensp;<a href="#2-construction">CONSTRUCTION</a>&ensp;·&ensp;<a href="#3-wire-formats">WIRE FORMATS</a>&ensp;·&ensp;<a href="#4-protocol">PROTOCOL</a>&ensp;·&ensp;<a href="#5-security-model">SECURITY</a>&ensp;·&ensp;<a href="#6-measurements">MEASUREMENTS</a>&ensp;·&ensp;<a href="#7-reproduce">REPRODUCE</a>&ensp;·&ensp;<a href="#9-specification">SPEC</a>&ensp;·&ensp;<a href="#cite">CITE</a>
+</sub></p>
+
+## Abstract
+
+**Bitcode** binds fungible tokens on Solana to Bitcoin cryptography at three points.
+*Issuance* is authorized by a signature from a Bitcoin key and verified on-chain.
+*Balances* are ElGamal ciphertexts over secp256k1, addressed to Bitcoin public keys — the key
+that controls a holder's bitcoin is the only key that opens their token balance, while the
+program adds and subtracts amounts it cannot read. *Issuance records* are aggregated per
+epoch and committed to the Bitcoin chain in 41 bytes. Every token is priced against BTC from
+its first trade.
+
+No bridge, no new seed phrase, no new cipher. Every primitive is standard and checkable with
+existing Bitcoin tooling; the contribution is how they are composed.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Read**
+
+[Whitepaper (PDF)](paper/bitcode.pdf) — construction and analysis<br>
+[BCIP-1 … BCIP-5](spec/) — normative specifications<br>
+[Security model](docs/security.md) — guarantees and open problems
+
+</td>
+<td width="50%" valign="top">
+
+**Run**
+
+```bash
+cargo test --all-features
+cargo run --release --example walkthrough --all-features
+pnpm install && pnpm build && pnpm test
+```
+
+</td>
+</tr>
+</table>
 
 <p align="center">
-  <a href="https://github.com/sumjainceo/bitcode/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sumjainceo/bitcode/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111111&color=FE7701" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-0.4.0-FE7701?style=for-the-badge&labelColor=111111" alt="version">
-  <img src="https://img.shields.io/badge/license-Apache--2.0-FE7701?style=for-the-badge&labelColor=111111" alt="license">
-  <img src="https://img.shields.io/badge/status-devnet%20%C2%B7%20pre--audit-FE7701?style=for-the-badge&labelColor=111111" alt="status">
-</p>
-<p align="center">
-  <img src="https://img.shields.io/badge/Bitcoin-secp256k1-111111?style=flat-square&logo=bitcoin&logoColor=FE7701" alt="Bitcoin">
-  <img src="https://img.shields.io/badge/Solana-Anchor%200.31-111111?style=flat-square&logo=solana&logoColor=FE7701" alt="Solana">
-  <img src="https://img.shields.io/badge/Rust-no__std%20core-111111?style=flat-square&logo=rust&logoColor=FE7701" alt="Rust">
-  <img src="https://img.shields.io/badge/TypeScript-SDK%20%2B%20CLI-111111?style=flat-square&logo=typescript&logoColor=FE7701" alt="TypeScript">
-  <img src="https://img.shields.io/badge/tests-59%20passing-111111?style=flat-square&logo=vitest&logoColor=FE7701" alt="tests">
-</p>
-
-<p align="center">
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-bitcode-encryption">Encryption</a> ·
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-repository">Repository</a> ·
-  <a href="#-documentation">Docs</a> ·
-  <a href="#-roadmap">Roadmap</a>
+  <a href="assets/film/bitcode-film.mp4"><img src="assets/film/bitcode-film.webp" width="100%" alt="Bitcode film"></a>
+  <br><sub>Film · <a href="assets/film/bitcode-film.mp4">MP4 with sound</a> · <a href="assets/media/bitcode-how-it-works.mp4">technical walkthrough (19 s)</a></sub>
 </p>
 
 ---
 
-**Bitcode is a scheme for launching tokens on Solana that run on Bitcoin cryptography.**
-A Bitcode token is a regular SPL token, but it can only be issued with a signature from the
-creator's **Bitcoin wallet**, its balances are **encrypted to Bitcoin keys**, it trades
-**against BTC** from the first block, and its launch record is **anchored to the Bitcoin chain**.
+## 1. Three bindings
 
-Solana gives you speed. Bitcoin gives you the keys people already hold and the ledger they trust.
-Bitcode joins them without a bridge and without a new seed phrase.
+<img src="assets/visuals/issuance.jpg" alt="" width="100%">
 
-<p align="center">
-  <a href="assets/media/bitcode-how-it-works.mp4"><img src="assets/media/bitcode-how-it-works.gif" width="760" alt="Bitcode explainer: a Bitcoin key signs the issuance, the token is minted on Solana, balances are encrypted to Bitcoin keys, the token trades against BTC and the epoch is anchored to Bitcoin"></a>
-  <br>
-  <sub>▶ <a href="assets/media/bitcode-how-it-works.mp4">Watch in full quality (MP4, 19 s)</a></sub>
-</p>
+| Binding | Mechanism | Consequence | Specified in |
+| --- | --- | --- | --- |
+| **Key → issuance** | BIP-137 signature over the manifest digest, checked with `secp256k1_recover` | A token cannot exist without its creator's Bitcoin wallet | [BCIP-2](spec/bcip-0002-issuance.md) |
+| **Key → balance** | Exponential ElGamal on secp256k1 | Only the holder's Bitcoin key decrypts; the program computes blind | [BCIP-1](spec/bcip-0001-encryption.md) |
+| **Chain → record** | Merkle root of each epoch in an `OP_RETURN` | Issuance is timestamped by Bitcoin proof-of-work | [BCIP-3](spec/bcip-0003-anchoring.md) |
 
-## ⚡ How it works
+The market is the fourth, economic binding: each token opens against wrapped BTC on a
+virtual-reserve curve denominated in satoshis ([BCIP-4](spec/bcip-0004-btc-pair.md)).
 
-<p align="center">
-  <img src="assets/diagrams/pipeline.svg" alt="Bitcode pipeline" width="100%">
-</p>
+## 2. Construction
 
-| # | Stage | What happens | Code |
-| :-: | --- | --- | --- |
-| **1** | **Bitcoin-signed issuance** | The creator signs the token manifest with any Bitcoin wallet (BIP-137 *Sign Message*). The program recovers the key with `secp256k1_recover` and rejects anything else. | [`btcsig.rs`](crates/bitcode-core/src/btcsig.rs) · [`issue_token.rs`](programs/bitcode/src/instructions/issue_token.rs) |
-| **2** | **Fixed-supply mint** | 1 000 000 000 tokens are minted once, the mint authority is revoked, the manifest digest is stored on-chain. | [`manifest.rs`](crates/bitcode-core/src/manifest.rs) |
-| **3** | **Encrypted vaults** | Holders shield tokens into vaults whose balances are ElGamal ciphertexts under their **Bitcoin public key**. Transfers move encrypted amounts. | [`elgamal.rs`](crates/bitcode-core/src/elgamal.rs) · [`confidential_transfer.rs`](programs/bitcode/src/instructions/confidential_transfer.rs) |
-| **4** | **BTC pair** | Every token opens a market against wrapped BTC on a virtual-reserve curve priced in sats. | [`curve.rs`](crates/bitcode-core/src/curve.rs) · [`trade.rs`](programs/bitcode/src/instructions/trade.rs) |
-| **5** | **Bitcoin anchor** | Manifests are batched into epochs; each Merkle root is committed to Bitcoin in a 41-byte `OP_RETURN`. | [`merkle.rs`](crates/bitcode-core/src/merkle.rs) · [`anchor.rs`](crates/bitcode-core/src/anchor.rs) |
+<img src="assets/visuals/encryption.jpg" alt="" width="100%">
 
-## 🔐 Bitcode Encryption
+Let $G$ generate secp256k1 of order $n$. A holder's Bitcoin key pair is $(sk,\ P = sk \cdot G)$.
+An amount $m < 2^{32}$ is encrypted with fresh $r \in \mathbb{Z}_n^{*}$:
 
-<p align="center">
-  <img src="assets/diagrams/encryption.svg" alt="BCE: key, encrypt, compute, decrypt" width="100%">
-</p>
+$$
+\mathsf{Enc}_P(m;\,r) \;=\; (R,\ S) \;=\; \bigl(r\cdot G,\;\; m\cdot G + r\cdot P\bigr)
+$$
 
-**BCE** is exponential ElGamal over **secp256k1** — the curve every Bitcoin wallet already uses.
-That single choice is what makes the scheme work: the key that holds your BTC is the key that
-opens your token balance.
+Ciphertexts compose without decryption, which is what lets the program maintain balances:
 
-```text
-P = sk·G                     your Bitcoin public key
-C = ( r·G ,  m·G + r·P )     an encrypted amount, 66 bytes on-chain
-C₁ ⊕ C₂  =  Enc(m₁ + m₂)     the program adds and subtracts without seeing m
-m·G = S − sk·R               only the Bitcoin key holder can open it
-```
+$$
+\mathsf{Enc}_P(a;\,r_1) \oplus \mathsf{Enc}_P(b;\,r_2) \;=\; \mathsf{Enc}_P(a+b;\;r_1+r_2)
+\qquad
+(R,\,S) \mapsto (R,\; S + m\cdot G)\ \text{for a public deposit}
+$$
 
-| Operation | Public on Solana | Encrypted |
-| --- | --- | --- |
-| `shield` | depositor, amount, vault | resulting balance |
-| `confidential_transfer` | vaults, `r·G`, signer | **amount**, **both balances** |
+The holder recovers $m\cdot G = S - sk\cdot R$ and solves the 32-bit discrete logarithm with a
+$2^{16}$-entry baby-step giant-step table[^bsgs].
+
+A transfer of $m$ from $A$ to $B$ uses **one** $r$ for both legs, so the program can check that
+they belong together without learning $m$:
+
+$$
+\delta = \mathsf{Enc}_{P_A}(m;\,r),\quad \gamma = \mathsf{Enc}_{P_B}(m;\,r),\qquad
+\delta.R \overset{?}{=} \gamma.R,\qquad
+C_A \leftarrow C_A \ominus \delta,\quad C_B \leftarrow C_B \oplus \gamma
+$$
+
+The pair prices a token with $k = x\,y$ over virtual reserves; a buy of $\Delta x$ sats returns
+$\Delta y = y - \lceil k / (x + \Delta x) \rceil$. Fees round up and outputs round down, so
+$k$ is non-decreasing under any sequence of trades — a property tested on random
+sequences, not just examples.
+
+<img src="assets/figures/btc-pair-curve.svg" alt="BTC pair spot price curve" width="100%">
+
+## 3. Wire formats
+
+Every structure has one canonical byte encoding. The figures below are generated from the
+constants in the code ([`figures.py`](scripts/media/figures.py)), and the Rust and TypeScript
+encoders are held byte-identical by [`test-vectors/vectors.json`](test-vectors/vectors.json).
+
+<img src="assets/figures/wire-ciphertext.svg" alt="BCE ciphertext layout" width="100%">
+<img src="assets/figures/wire-manifest.svg" alt="Issuance manifest layout" width="100%">
+<img src="assets/figures/wire-anchor.svg" alt="Bitcoin anchor script layout" width="100%">
 
 <details>
-<summary><b>Why the two legs share <code>r</code></b></summary>
+<summary>Reference values from the test vectors</summary>
 
-To move `m` from Alice to Bob, the client encrypts `m` under Alice's key (debit) and Bob's key
-(credit) with the same randomness. The program checks both legs carry the same `r·G`, subtracts
-the debit from Alice and adds the credit to Bob. Equality and range proofs are attested off-chain
-in v0.4 and move fully on-chain in v0.6 — see [security](docs/security.md).
-
-```mermaid
-flowchart LR
-    A["Alice · Enc_A(1,000,000)"] -- "⊖ Enc_A(250,000)" --> A2["Alice · Enc_A(750,000)"]
-    B["Bob · Enc_B(0)"] -- "⊕ Enc_B(250,000)" --> B2["Bob · Enc_B(250,000)"]
+```text
+btc secret         4242…4242
+btc pubkey         0324653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1c
+Enc(250000; r)     03c01d16a85cb1b85a40f1091a5707612e61383e22ae0f78607832b9647e88288c
+                   03895962c8acf3e0dfca97714dc7c1c152180237a88644dae8d15bcf644eee0ca5
+manifest digest    1c135eb287dc861d1977ce9aa96bd4de1e2263f2f97ae7a3f242c6861101ce38
+signed-msg digest  16c846ba124761fe7e81ecce88129cce857b78be0a6b03146d7ccc28c5905114
+anchor (epoch 17)  6a29425443440100000011fe14a5426fbd70c0fa73f52342afed0da0bd23c4838662ccf6b88a3070ead97b
 ```
 </details>
 
-Full specification → [docs/encryption.md](docs/encryption.md)
+## 4. Protocol
 
-## 🚀 Quick start
-
-```bash
-git clone https://github.com/sumjainceo/bitcode && cd bitcode
-
-# Rust core — 35 tests, including sign→recover and encrypt→decrypt
-cargo test --all-features
-
-# End-to-end walkthrough, fully offline
-cargo run --release --example walkthrough --all-features
-
-# TypeScript SDK + CLI — 24 tests, including Rust⇄TS byte-for-byte vectors
-pnpm install && pnpm build && pnpm test
-```
-
-<p align="center">
-  <a href="assets/media/bitcode-terminal-demo.mp4"><img src="assets/media/bitcode-terminal-demo.gif" width="760" alt="Terminal running the Bitcode walkthrough"></a>
-</p>
-
-### Use the CLI
-
-```console
-$ pnpm bitcode keygen
-btc secret         9f3c…
-btc pubkey         02a1…
-
-$ pnpm bitcode encrypt --pubkey 02a1… --amount 250000
-ciphertext         03c01d16a85cb1b85a40f1091a5707…
-
-$ pnpm bitcode quote --buy 2500000
-tokens out         81,783,520.569
-sats to pair       2475247
-fee (sats)         24754
-graduates          false
-
-$ pnpm bitcode anchor --epoch 17 --leaves <digest>,<digest>
-op_return          6a29425443440100000011…
-```
-
-### Use the SDK
-
-```ts
-import { elgamal, btcsig, manifest, pda } from "@bitcode/sdk";
-
-const ct = elgamal.encrypt(btcPubkey, 250_000n);          // encrypt to a Bitcoin key
-const amount = elgamal.decrypt(btcSecret, ct);            // 250000n
-
-const digest = manifest.manifestDigest(m);
-const sig = btcsig.signMessage(btcSecret, btcsig.approvalMessage(m.mint, digest));
-
-const [vault] = pda.vaultAddress(mint, btcPubkey);        // where that key's balance lives
-```
-
-## 🏗 Architecture
-
-<p align="center">
-  <img src="assets/diagrams/architecture.svg" alt="Bitcode architecture" width="100%">
-</p>
+<img src="assets/visuals/anchor.jpg" alt="" width="100%">
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant W as Bitcoin wallet
-    participant C as SDK / CLI
+    participant C as Client
     participant P as Bitcode program
     participant A as Anchoring service
     participant B as Bitcoin
-    C->>W: approval message (mint + manifest digest)
-    W-->>C: BIP-137 signature
+    C->>W: approval text (mint, manifest digest)
+    W-->>C: 65-byte BIP-137 signature
     C->>P: issue_token
-    P->>P: secp256k1_recover ✔ · mint · revoke authority · open BTC pair
-    C->>P: open_vault · shield · confidential_transfer
-    A->>B: OP_RETURN  BTCD | 01 | epoch | merkle root
+    Note over P: recover key = btc_pubkey<br/>mint 1e9 · revoke authority · open pair
+    C->>P: open_vault · shield
+    C->>P: confidential_transfer(δ, γ, signature)
+    Note over P: δ.R = γ.R · nonce · C_A ⊖ δ · C_B ⊕ γ
+    A->>B: OP_RETURN BTCD | 01 | epoch | root
     A->>P: record_anchor(epoch, root, txid, height)
 ```
 
-<details>
-<summary><b>Program accounts and instructions</b></summary>
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Issued: issue_token
+    Issued --> Trading: first buy
+    Trading --> Trading: buy / sell
+    Trading --> Graduated: last curve token sold
+    Graduated --> [*]
+    Issued --> Anchored: epoch committed to Bitcoin
+    Trading --> Anchored: epoch committed to Bitcoin
+```
 
-| Account | Seeds | Holds |
+Eight instructions, five account types, seven events — [BCIP-5](spec/bcip-0005-program.md).
+
+## 5. Security model
+
+<img src="assets/visuals/pair.jpg" alt="" width="100%">
+
+| Property | Holds in v0.4 | Argument |
 | --- | --- | --- |
-| `Config` | `config` | admin, anchor authority, BTC mint, treasury, fees |
-| `BitcodeToken` | `token, mint` | creator, **Bitcoin pubkey**, manifest digest, anchored epoch |
-| `Pair` | `pair, mint` | virtual & real reserves, graduation flag |
-| `Vault` | `vault, mint, btc_pubkey_x` | **66-byte ciphertext**, nonce |
-| `Epoch` | `epoch, n` | Merkle root, **Bitcoin txid**, height |
+| Balance confidentiality | yes | IND-CPA of ElGamal under DDH on secp256k1 |
+| Only the key holder issues | yes | ECDSA EUF-CMA; on-chain key recovery |
+| Only the key holder spends | yes | signed intent bound to vault nonce |
+| Fixed supply | yes | mint authority set to `None` at issuance |
+| Curve cannot be drained by rounding | yes | ceil fees, floor outputs; property-tested |
+| Transfer soundness (same $m$, no negative balance) | **attested** | off-chain check by a configured key |
 
-Instructions: `initialize` · `issue_token` · `open_vault` · `shield` · `confidential_transfer` ·
-`buy` · `sell` · `record_anchor` → [docs/program.md](docs/program.md)
+> [!WARNING]
+> Transfer soundness currently relies on an attestor key. Equality and range proofs move
+> on-chain in v0.6, following Zether[^zether] and Bulletproofs[^bp]. Until then Bitcode is
+> devnet software and must not hold value.
+
+**Non-goals.** Bitcode does not move bitcoin, does not hide who transacts with whom, and an
+anchor proves *when* a manifest existed — not that a token is sound or endorsed.
+
+## 6. Measurements
+
+Release build, single thread, 2-vCPU cloud container. Reproduce with `just bench`.
+
+| Operation | Time |
+| --- | ---: |
+| BCE encrypt | 166 µs |
+| BCE homomorphic add | 0.57 µs |
+| BCE decrypt, $m \approx 2^{17}$ | 119 µs |
+| BCE decrypt, $m \approx 2^{32}$ (worst case) | 562 ms |
+| BIP-137 verify (key recovery) | 193 µs |
+| Merkle tree, 1 024 leaves | 200 µs |
+| Curve quote | 11 ns |
+
+| Suite | Cases |
+| --- | ---: |
+| Rust unit tests | 35 |
+| Property tests (256 random cases each) | 5 |
+| SDK, including Rust ⇄ TypeScript vectors | 20 |
+| CLI | 4 |
+
+## 7. Reproduce
+
+```bash
+git clone https://github.com/sumjainceo/bitcode && cd bitcode
+just test        # every suite
+just lint        # fmt, clippy -D warnings, tsc
+just bench       # table above
+just demo        # walkthrough below
+just paper       # typeset the whitepaper
+just media       # re-render every figure and film
+```
+
+<img src="assets/media/bitcode-terminal-demo.gif" width="100%" alt="walkthrough">
+
+<details>
+<summary>Without <code>just</code></summary>
+
+```bash
+cargo test --all-features
+cargo run --release --example walkthrough --all-features
+pnpm install && pnpm build && pnpm test
+node cli/dist/index.js quote --buy 2500000
+```
 </details>
 
-## 📈 BTC pair
-
-| Parameter | Value |
-| --- | --- |
-| Supply | 1 000 000 000 (6 decimals), fixed |
-| On the curve / liquidity reserve | 800 M / 200 M |
-| Initial virtual reserves | 0.30 BTC × 1 073 M tokens |
-| Graduation | ≈ 0.879 BTC real reserve |
-| Fees | 0.50 % protocol + 0.50 % creator, capped at 5 % |
-| Rounding | fees up, outputs down — splitting an order never wins |
-
-→ [docs/btc-pair.md](docs/btc-pair.md)
-
-## ⛓ Bitcoin anchor
+## 8. Layout
 
 ```text
-6a 29 | 42 54 43 44 | 01 | 00 00 00 11 | fe14a542…70ead97b
- │  │    "BTCD"      ver    epoch 17      merkle root of the epoch's manifests
- │  └ push 41 bytes
- └ OP_RETURN
+crates/bitcode-core   Rust reference: elgamal · btcsig · manifest · merkle · anchor · curve · fees
+  tests/              property tests
+  examples/           walkthrough · bench · vectors
+programs/bitcode      Anchor program, 8 instructions
+sdk                   @bitcode/sdk — TypeScript mirror of the core
+cli                   bitcode command-line tool
+spec                  BCIP-1 … BCIP-5, normative
+paper                 whitepaper, LaTeX source and PDF
+test-vectors          Rust-generated, TypeScript-asserted
+docs                  guides, security, evidence, roadmap
+scripts/media         figures, film and demo renders
 ```
 
-→ [docs/anchoring.md](docs/anchoring.md)
+## 9. Specification
 
-## 📂 Repository
+| BCIP | Title | Status |
+| ---: | --- | --- |
+| 1 | [Bitcode Encryption: ElGamal over secp256k1](spec/bcip-0001-encryption.md) | Draft |
+| 2 | [Bitcoin-signed issuance manifests](spec/bcip-0002-issuance.md) | Draft |
+| 3 | [Bitcoin anchoring of issuance epochs](spec/bcip-0003-anchoring.md) | Draft |
+| 4 | [BTC-quoted virtual-reserve pair](spec/bcip-0004-btc-pair.md) | Draft |
+| 5 | [On-chain program interface](spec/bcip-0005-program.md) | Draft |
 
-```text
-bitcode/
-├── crates/bitcode-core/      Rust reference implementation (no_std-ready)
-│   ├── src/elgamal.rs        BCE — ElGamal on secp256k1
-│   ├── src/btcsig.rs         BIP-137 approvals
-│   ├── src/manifest.rs       canonical issuance manifest
-│   ├── src/merkle.rs         domain-separated Merkle tree
-│   ├── src/anchor.rs         41-byte OP_RETURN payload
-│   ├── src/curve.rs          BTC-quoted curve
-│   ├── src/fees.rs           fee schedule
-│   └── examples/             walkthrough · test-vector generator
-├── programs/bitcode/         Anchor program (8 instructions)
-├── sdk/                      @bitcode/sdk (TypeScript)
-├── cli/                      bitcode CLI
-├── test-vectors/             Rust → TypeScript conformance vectors
-├── docs/                     specification and guides
-├── scripts/media/            reproducible renders of every visual
-└── assets/                   brand, diagrams, film, demo
-```
+## 10. Status
 
-## ✅ Verification
-
-| Check | Command | Result |
+| Version | Scope | State |
 | --- | --- | --- |
-| Rust core | `cargo test --all-features` | 35 passed |
-| Lints | `cargo clippy --all-targets --all-features -- -D warnings` | clean |
-| SDK | `pnpm --filter @bitcode/sdk test` | 20 passed |
-| CLI | `pnpm --filter @bitcode/cli test` | 4 passed |
-| Program | `cargo check --manifest-path programs/bitcode/Cargo.toml` | builds |
-| Rust ⇄ TS | `test-vectors/vectors.json` regenerated in CI | identical |
+| 0.1 – 0.4 | Core cryptography, program, SDK, CLI, conformance vectors | done |
+| 0.5 | Devnet deployment, anchoring on Bitcoin signet | in progress |
+| 0.6 | On-chain equality and range proofs | planned |
+| 0.7 | Graduation to AMM, 64-bit balances | planned |
+| 0.8 → 1.0 | External audit, mainnet | planned |
 
-Deployment and on-chain records are tracked in the [evidence register](docs/evidence.md) and are
-marked *not yet* until a signature exists.
+Public on-chain records are listed in the [evidence register](docs/evidence.md) and are marked
+*not yet* until a signature exists.
 
-## 📚 Documentation
+## Cite
 
-| Guide | |
-| --- | --- |
-| [Overview](docs/overview.md) | the idea, lifecycle, repository map |
-| [Encryption (BCE)](docs/encryption.md) | construction, encoding, transfers, privacy table |
-| [Issuance](docs/issuance.md) | manifest format, approval message, on-chain check |
-| [BTC pair](docs/btc-pair.md) | curve, fees, graduation |
-| [Anchoring](docs/anchoring.md) | Merkle tree, payload, verification |
-| [Architecture](docs/architecture.md) | layers and data flow |
-| [Program reference](docs/program.md) | accounts, instructions, events, errors |
-| [SDK](docs/sdk.md) · [CLI](docs/cli.md) | developer tooling |
-| [Security](docs/security.md) | guarantees and known limitations |
-| [Roadmap](docs/roadmap.md) · [FAQ](docs/faq.md) · [Evidence](docs/evidence.md) | |
-
-## 🗺 Roadmap
-
-- [x] **0.1** BTC-quoted curve and fee math
-- [x] **0.2** Manifests, Merkle tree, Bitcoin anchor payload
-- [x] **0.3** Bitcoin-signed issuance, Anchor program
-- [x] **0.4** BCE encrypted vaults, TypeScript SDK, CLI, cross-language vectors
-- [ ] **0.5** Devnet deployment · anchoring service on Bitcoin signet
-- [ ] **0.6** On-chain equality + range proofs (removes the proof attestor)
-- [ ] **0.7** Graduation into an AMM pool · 64-bit balances
-- [ ] **0.8** External audit → **1.0** mainnet
-
-## 🧱 Built with
-
-<p align="center">
-  <img src="assets/brand/built-with.svg" alt="Built with Bitcoin, Solana, Rust, TypeScript, Node.js, pnpm, Vitest and GitHub Actions" width="760">
-</p>
+```bibtex
+@software{bitcode2026,
+  title   = {Bitcode: Solana Tokens Encrypted to Bitcoin Keys},
+  author  = {{The Bitcode Authors}},
+  year    = {2026},
+  version = {0.4.0},
+  url     = {https://github.com/sumjainceo/bitcode}
+}
+```
 
 ---
 
-<p align="center">
-  <img src="assets/brand/bitcode-logo.jpg" alt="bitcode" width="72">
-  <br>
-  <b>bitcode</b> · Solana tokens, encrypted to Bitcoin keys
-  <br>
-  <sub><a href="LICENSE">Apache-2.0</a> · <a href="NOTICE">Notice</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="SECURITY.md">Security</a></sub>
-  <br>
-  <sub>Experimental, unaudited software. Logos identify technologies Bitcode is built with and do not imply endorsement.</sub>
-</p>
+<sub>
+Apache-2.0 · <a href="NOTICE">NOTICE</a> · <a href="CONTRIBUTING.md">CONTRIBUTING</a> · <a href="SECURITY.md">SECURITY</a> · <a href="CHANGELOG.md">CHANGELOG</a><br>
+Built on Bitcoin, Solana, Rust and TypeScript. Names identify technologies and imply no endorsement. Experimental, unaudited software.
+</sub>
+
+[^bsgs]: Worst case $2^{16}$ giant steps (≈ 0.56 s); typical balances decrypt in well under a millisecond. Balances above $2^{32}$ are split into limbs by the SDK.
+[^zether]: B. Bünz, S. Agrawal, M. Zamani, D. Boneh. *Zether: Towards Privacy in a Smart Contract World.* Financial Cryptography 2020.
+[^bp]: B. Bünz et al. *Bulletproofs: Short Proofs for Confidential Transactions and More.* IEEE S&P 2018.
