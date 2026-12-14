@@ -1,6 +1,6 @@
 # bitcode program
 
-Anchor 0.31 program. See [docs/program.md](../../docs/program.md).
+Anchor 0.31 program. See [spec/bcip-0005-program.md](../../spec/bcip-0005-program.md).
 
 ```bash
 anchor build                                   # SBF build

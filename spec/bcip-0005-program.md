@@ -1,7 +1,19 @@
-# Program reference
+# BCIP-5 — On-chain program interface
+
+<pre>
+  BCIP:      5
+  Title:     On-chain program interface
+  Layer:     Interface
+  Status:    Draft
+  Type:      Standards Track
+  Created:   2026-12-14
+  License:   Apache-2.0
+  Requires:  BCIP-1, BCIP-2, BCIP-3, BCIP-4
+</pre>
+
 
 Program ID (localnet/devnet config): `3Urx51dnSm8DdzQxDgYWAqyEF8LQU3bDtGD56x3SifcH`.
-No deployment is claimed until recorded in [evidence](evidence.md).
+No deployment is claimed until recorded in [evidence](../docs/evidence.md).
 
 ## Accounts
 
@@ -20,7 +32,7 @@ One-time setup. Validates the fee schedule (≤ 5 %).
 
 ### `issue_token`
 Verifies the BIP-137 signature, mints the fixed supply, revokes the mint
-authority, opens the pair. See [issuance](issuance.md).
+authority, opens the pair. See [issuance](bcip-0002-issuance.md).
 
 ### `open_vault`
 Creates a vault for `(mint, btc_pubkey)`; rejects keys that are not on the curve.

@@ -1,4 +1,16 @@
-# Bitcoin-signed issuance
+# BCIP-2 — Bitcoin-signed issuance manifests
+
+<pre>
+  BCIP:      2
+  Title:     Bitcoin-signed issuance manifests
+  Layer:     Application
+  Status:    Draft
+  Type:      Standards Track
+  Created:   2026-12-14
+  License:   Apache-2.0
+  Requires:  BCIP-1
+</pre>
+
 
 A Bitcode token can only be created with a signature from the creator's
 Bitcoin wallet. The signature uses the standard **Sign Message** feature

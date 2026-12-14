@@ -1,4 +1,16 @@
-# Bitcode Encryption (BCE)
+# BCIP-1 — Bitcode Encryption (BCE): ElGamal over secp256k1
+
+<pre>
+  BCIP:      1
+  Title:     Bitcode Encryption (BCE): ElGamal over secp256k1
+  Layer:     Cryptography
+  Status:    Draft
+  Type:      Standards Track
+  Created:   2026-12-14
+  License:   Apache-2.0
+  Requires:  —
+</pre>
+
 
 BCE encrypts token amounts **to Bitcoin public keys**. It is exponential
 ElGamal over secp256k1 — the curve used by every Bitcoin wallet.
@@ -63,4 +75,4 @@ linkable to that key. Use a fresh Bitcoin key per vault for unlinkability.
 - TypeScript: [`sdk/src/elgamal.ts`](../sdk/src/elgamal.ts)
 - Both are pinned to the same output by [`test-vectors/vectors.json`](../test-vectors/vectors.json).
 
-See [security](security.md) for the proof system that completes BCE.
+See [security](../docs/security.md) for the proof system that completes BCE.

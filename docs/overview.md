@@ -6,12 +6,12 @@ tie it to Bitcoin:
 
 | Property | What it means | Where it lives |
 | --- | --- | --- |
-| **Bitcoin-signed issuance** | A token exists only if the creator's Bitcoin wallet signed its manifest. | [`issue_token`](program.md#issue_token), [issuance](issuance.md) |
-| **Balances encrypted to Bitcoin keys** | Holder balances are ElGamal ciphertexts on secp256k1. Only the holder's Bitcoin key opens them. | [encryption](encryption.md) |
-| **Bitcoin anchoring** | Every epoch of manifests is committed to the Bitcoin chain in a 41-byte `OP_RETURN`. | [anchoring](anchoring.md) |
+| **Bitcoin-signed issuance** | A token exists only if the creator's Bitcoin wallet signed its manifest. | [`issue_token`](../spec/bcip-0005-program.md#issue_token), [issuance](../spec/bcip-0002-issuance.md) |
+| **Balances encrypted to Bitcoin keys** | Holder balances are ElGamal ciphertexts on secp256k1. Only the holder's Bitcoin key opens them. | [encryption](../spec/bcip-0001-encryption.md) |
+| **Bitcoin anchoring** | Every epoch of manifests is committed to the Bitcoin chain in a 41-byte `OP_RETURN`. | [anchoring](../spec/bcip-0003-anchoring.md) |
 
 Every token also opens a market against wrapped BTC, so price discovery
-happens in sats from the first trade. See [BTC pair](btc-pair.md).
+happens in sats from the first trade. See [BTC pair](../spec/bcip-0004-btc-pair.md).
 
 ## Why
 
@@ -37,7 +37,7 @@ sequenceDiagram
     C->>W: approval message
     W-->>C: BIP-137 signature
     C->>P: issue_token(manifest, signature)
-    P->>P: secp256k1_recover == btc pubkey ✔
+    P->>P: secp256k1_recover == btc pubkey 
     P->>P: mint 1B supply · revoke authority · open BTC pair
     C->>P: open_vault(btc pubkey) · shield(amount)
     C->>P: confidential_transfer(Enc_A(m), Enc_B(m), btc signature)

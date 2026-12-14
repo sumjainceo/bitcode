@@ -1,4 +1,16 @@
-# Bitcoin anchoring
+# BCIP-3 — Bitcoin anchoring of issuance epochs
+
+<pre>
+  BCIP:      3
+  Title:     Bitcoin anchoring of issuance epochs
+  Layer:     Consensus-adjacent
+  Status:    Draft
+  Type:      Standards Track
+  Created:   2026-12-14
+  License:   Apache-2.0
+  Requires:  BCIP-2
+</pre>
+
 
 Manifests are grouped into **epochs**. Each epoch's manifest digests form a
 Merkle tree whose root is written to Bitcoin.

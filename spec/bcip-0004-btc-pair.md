@@ -1,4 +1,16 @@
-# BTC pair
+# BCIP-4 — BTC-quoted virtual-reserve pair
+
+<pre>
+  BCIP:      4
+  Title:     BTC-quoted virtual-reserve pair
+  Layer:     Application
+  Status:    Draft
+  Type:      Standards Track
+  Created:   2026-12-14
+  License:   Apache-2.0
+  Requires:  BCIP-2
+</pre>
+
 
 Every Bitcode token trades against **wrapped BTC** from the moment it is
 issued. Prices, fees and reserves are all denominated in satoshis.
@@ -44,4 +56,4 @@ graduates          false
 
 When the last curve token is sold, the pair **graduates**: trading on the
 curve stops and the real BTC reserve plus the 200 M liquidity reserve are
-intended to seed an AMM pool (see [roadmap](roadmap.md)).
+intended to seed an AMM pool (see [roadmap](../docs/roadmap.md)).
