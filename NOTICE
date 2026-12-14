@@ -1,0 +1,14 @@
+Bitcode
+Copyright 2026 The Bitcode Authors
+
+This product is licensed under the Apache License, Version 2.0.
+
+Third-party software:
+- RustCrypto k256 and sha2 (Apache-2.0 / MIT)
+- Anchor framework (Apache-2.0)
+- @noble/curves, @noble/hashes, @scure/base by Paul Miller (MIT)
+
+Bitcoin, Solana, Rust, TypeScript and other names and logos shown in this
+repository identify the technologies Bitcode is built with. Their use does not
+imply affiliation with or endorsement by their owners. Icons from Simple Icons
+(CC0 1.0).

@@ -1,0 +1,26 @@
+# Rust
+/target
+programs/*/target
+**/*.rs.bk
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Anchor / Solana
+.anchor/
+test-ledger/
+*.keypair.json
+id.json
+
+# Env & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Media scratch
+*.part.mp4
