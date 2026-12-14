@@ -47,7 +47,7 @@ fn main() {
     compact[0] = 39 + rid.to_byte();
     compact[1..].copy_from_slice(&sig.to_bytes());
     verify_approval(&manifest.mint, &digest, &compact, &btc_pub).unwrap();
-    println!("signature            {}…  ✔ verified", &hex(&compact)[..32]);
+    println!("signature            {}…  [ok] verified", &hex(&compact)[..32]);
 
     println!("\n── 4. Encrypted balances (BCE) ───────────────────────");
     let alice = creator;
@@ -76,5 +76,5 @@ fn main() {
     let anchor = Anchor { epoch: 17, root: tree.root() };
     println!("OP_RETURN            {}", hex(&anchor.to_script()));
     verify(&hash_leaf(&digest), &tree.proof(0).unwrap(), &anchor.root).unwrap();
-    println!("inclusion proof      ✔ manifest is in epoch 17");
+    println!("inclusion proof      [ok] manifest is in epoch 17");
 }
