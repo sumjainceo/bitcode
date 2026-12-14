@@ -1,0 +1,26 @@
+[package]
+name = "bitcode-program"
+version = "0.4.0"
+description = "Bitcode on-chain program: Bitcoin-signed issuance, BTC-key encrypted balances, BTC pair and Bitcoin anchors"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "bitcode_program"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
+anchor-spl = "0.31.1"
+bitcode-core = { path = "../../crates/bitcode-core", default-features = false }
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }

@@ -1,0 +1,25 @@
+[toolchain]
+anchor_version = "0.31.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+bitcode = "3Urx51dnSm8DdzQxDgYWAqyEF8LQU3bDtGD56x3SifcH"
+
+[programs.devnet]
+bitcode = "3Urx51dnSm8DdzQxDgYWAqyEF8LQU3bDtGD56x3SifcH"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[workspace]
+members = ["programs/bitcode"]
+
+[scripts]
+test = "pnpm --filter @bitcode/sdk test"
