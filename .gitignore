@@ -24,3 +24,7 @@ Thumbs.db
 
 # Media scratch
 *.part.mp4
+
+# Python
+__pycache__/
+*.pyc
