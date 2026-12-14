@@ -1,0 +1,22 @@
+[package]
+name = "bitcode-core"
+description = "Reference primitives of the Bitcode encryption scheme: Solana token balances encrypted to Bitcoin keys, Bitcoin-signed issuance and Bitcoin anchoring."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[features]
+default = ["std"]
+std = ["sha2/std", "k256/std"]
+# Enables ECDSA public-key recovery for BIP-137 signatures (off-chain verification).
+recover = []
+
+[dependencies]
+sha2 = { workspace = true }
+k256 = { workspace = true }
+
+[dev-dependencies]
+hex = { workspace = true }
+k256 = { workspace = true, features = ["ecdsa", "sha256"] }
