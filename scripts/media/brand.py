@@ -3,8 +3,6 @@
 
     python scripts/media/brand.py
 """
-import json
-import re
 import sys
 from pathlib import Path
 
@@ -38,24 +36,6 @@ def banner(path, W, H, scale=1.0):
     s.write_to_png(str(path))
 
 
-def stack():
-    icons = Path("/tmp/si/node_modules/simple-icons/icons")
-    items = [("bitcoin", "Bitcoin"), ("solana", "Solana"), ("rust", "Rust"), ("typescript", "TypeScript"),
-             ("nodedotjs", "Node.js"), ("pnpm", "pnpm"), ("vitest", "Vitest"), ("githubactions", "Actions")]
-    cell = 120
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{cell * len(items)}" height="130" viewBox="0 0 {cell * len(items)} 130" role="img" aria-label="Built with Bitcoin, Solana, Rust, TypeScript, Node.js, pnpm, Vitest and GitHub Actions">']
-    for i, (slug, label) in enumerate(items):
-        svg = (icons / f"{slug}.svg").read_text()
-        d = re.search(r' d="([^"]+)"', svg).group(1)
-        x = i * cell + cell / 2
-        out.append(f'<g transform="translate({x - 32},8)"><rect width="64" height="64" rx="16" fill="#111"/>'
-                   f'<g transform="translate(16,16) scale(1.3333)"><path fill="#FE7701" d="{d}"/></g></g>')
-        out.append(f'<text x="{x}" y="100" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#888">{label}</text>')
-    out.append("</svg>")
-    (ROOT / "assets/brand/built-with.svg").write_text("\n".join(out))
-
-
 if __name__ == "__main__":
     banner(ROOT / "assets/brand/bitcode-banner.png", 1600, 480, 1.0)
     banner(ROOT / "assets/brand/social-preview.png", 1280, 640, 0.9)
-    stack()
