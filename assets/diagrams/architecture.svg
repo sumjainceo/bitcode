@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="100%" role="img" aria-label="Bitcode architecture">
+<rect width="100%" height="100%" rx="18" fill="#0d0d0d"/>
+<text x="30" y="40" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#666">OFF-CHAIN · CLIENT</text>
+<rect x="30" y="55" width="360" height="120" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="48" y="87" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">Bitcoin wallet</text>
+<text x="48" y="113" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">Sign Message (BIP-137)</text>
+<text x="48" y="135" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">secp256k1 secret = BCE secret</text>
+<rect x="420" y="55" width="360" height="120" rx="12" fill="#1d1206" stroke="#FE7701" stroke-width="2"/>
+<text x="438" y="87" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#FE7701">@bitcode/sdk  ·  bitcode CLI</text>
+<text x="438" y="113" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">elgamal · btcsig · manifest</text>
+<text x="438" y="135" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">merkle · anchor · curve · pda</text>
+<rect x="810" y="55" width="360" height="120" rx="12" fill="#1d1206" stroke="#FE7701" stroke-width="2"/>
+<text x="828" y="87" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#FE7701">bitcode-core (Rust)</text>
+<text x="828" y="113" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">no_std primitives shared with</text>
+<text x="828" y="135" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">the program + test vectors</text>
+<text x="30" y="215" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#666">SOLANA · BITCODE PROGRAM</text>
+<rect x="30" y="230" width="265" height="150" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="48" y="262" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">issue_token</text>
+<text x="48" y="288" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">secp256k1_recover</text>
+<text x="48" y="310" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">mint fixed supply</text>
+<text x="48" y="332" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">revoke mint authority</text>
+<rect x="315" y="230" width="265" height="150" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="333" y="262" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">open_vault · shield</text>
+<text x="333" y="288" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">vault PDA = f(btc key)</text>
+<text x="333" y="310" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">S += amount·G</text>
+<rect x="600" y="230" width="265" height="150" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="618" y="262" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">confidential_transfer</text>
+<text x="618" y="288" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">BTC-key signed intent</text>
+<text x="618" y="310" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">debit/credit share r·G</text>
+<text x="618" y="332" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">homomorphic update</text>
+<rect x="885" y="230" width="285" height="150" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="903" y="262" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">buy · sell</text>
+<text x="903" y="288" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">virtual-reserve curve</text>
+<text x="903" y="310" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">quote asset: wrapped BTC</text>
+<text x="903" y="332" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">1% fee: protocol+creator</text>
+<text x="30" y="420" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#666">BITCOIN</text>
+<rect x="30" y="435" width="560" height="100" rx="12" fill="#161616" stroke="#2e2e2e" stroke-width="2"/>
+<text x="48" y="467" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f2f2">Anchoring service</text>
+<text x="48" y="493" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">Merkle root of epoch manifests → OP_RETURN</text>
+<rect x="610" y="435" width="560" height="100" rx="12" fill="#1d1206" stroke="#FE7701" stroke-width="2"/>
+<text x="628" y="467" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#FE7701">record_anchor (Solana)</text>
+<text x="628" y="493" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="13" fill="#a8a8a8">epoch · root · btc txid · height</text>
+<path d="M350 178 L350 226" stroke="#FE7701" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M600 178 L600 226" stroke="#FE7701" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M990 178 L990 226" stroke="#FE7701" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M590 485 L606 485" stroke="#FE7701" stroke-width="2"/>
+</svg>

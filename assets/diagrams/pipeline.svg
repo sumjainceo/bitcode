@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="100%" role="img" aria-label="Bitcode pipeline: Bitcoin key, Solana mint, encrypted vault, BTC pair, Bitcoin anchor">
+<rect width="100%" height="100%" rx="18" fill="#0d0d0d"/>
+<text x="30" y="40" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#FE7701" letter-spacing="2">THE BITCODE PIPELINE</text>
+<g><rect x="20.0" y="70" width="196" height="150" rx="14" fill="#161616" stroke="#2b2b2b" stroke-width="2"><animate attributeName="stroke" values="#2b2b2b;#FE7701;#2b2b2b" dur="5s" begin="0s" repeatCount="indefinite"/></rect>
+<circle cx="50.0" cy="102" r="16" fill="#FE7701"/><text x="50.0" y="108" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#0d0d0d">1</text>
+<text x="40.0" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f4f4f4">Bitcoin key</text>
+<text x="40.0" y="178" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" fill="#9a9a9a">signs manifest</text>
+<text x="40.0" y="204" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="12" fill="#ff9e4d">BIP-137</text></g>
+<line x1="220.0" y1="145" x2="257.0" y2="145" stroke="#3a3a3a" stroke-width="3" stroke-dasharray="6 6"/>
+<circle r="6" cy="145" fill="#FE7701"><animate attributeName="cx" from="220.0" to="257.0" dur="1s" begin="0s" repeatCount="indefinite"/></circle>
+<g><rect x="261.0" y="70" width="196" height="150" rx="14" fill="#161616" stroke="#2b2b2b" stroke-width="2"><animate attributeName="stroke" values="#2b2b2b;#FE7701;#2b2b2b" dur="5s" begin="1s" repeatCount="indefinite"/></rect>
+<circle cx="291.0" cy="102" r="16" fill="#FE7701"/><text x="291.0" y="108" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#0d0d0d">2</text>
+<text x="281.0" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f4f4f4">Solana mint</text>
+<text x="281.0" y="178" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" fill="#9a9a9a">fixed supply</text>
+<text x="281.0" y="204" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="12" fill="#ff9e4d">Anchor program</text></g>
+<line x1="461.0" y1="145" x2="498.0" y2="145" stroke="#3a3a3a" stroke-width="3" stroke-dasharray="6 6"/>
+<circle r="6" cy="145" fill="#FE7701"><animate attributeName="cx" from="461.0" to="498.0" dur="1s" begin="1s" repeatCount="indefinite"/></circle>
+<g><rect x="502.0" y="70" width="196" height="150" rx="14" fill="#161616" stroke="#2b2b2b" stroke-width="2"><animate attributeName="stroke" values="#2b2b2b;#FE7701;#2b2b2b" dur="5s" begin="2s" repeatCount="indefinite"/></rect>
+<circle cx="532.0" cy="102" r="16" fill="#FE7701"/><text x="532.0" y="108" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#0d0d0d">3</text>
+<text x="522.0" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f4f4f4">Encrypted vault</text>
+<text x="522.0" y="178" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" fill="#9a9a9a">ElGamal · secp256k1</text>
+<text x="522.0" y="204" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="12" fill="#ff9e4d">BCE</text></g>
+<line x1="702.0" y1="145" x2="739.0" y2="145" stroke="#3a3a3a" stroke-width="3" stroke-dasharray="6 6"/>
+<circle r="6" cy="145" fill="#FE7701"><animate attributeName="cx" from="702.0" to="739.0" dur="1s" begin="2s" repeatCount="indefinite"/></circle>
+<g><rect x="743.0" y="70" width="196" height="150" rx="14" fill="#161616" stroke="#2b2b2b" stroke-width="2"><animate attributeName="stroke" values="#2b2b2b;#FE7701;#2b2b2b" dur="5s" begin="3s" repeatCount="indefinite"/></rect>
+<circle cx="773.0" cy="102" r="16" fill="#FE7701"/><text x="773.0" y="108" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#0d0d0d">4</text>
+<text x="763.0" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f4f4f4">BTC pair</text>
+<text x="763.0" y="178" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" fill="#9a9a9a">priced in sats</text>
+<text x="763.0" y="204" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="12" fill="#ff9e4d">wBTC quote</text></g>
+<line x1="943.0" y1="145" x2="980.0" y2="145" stroke="#3a3a3a" stroke-width="3" stroke-dasharray="6 6"/>
+<circle r="6" cy="145" fill="#FE7701"><animate attributeName="cx" from="943.0" to="980.0" dur="1s" begin="3s" repeatCount="indefinite"/></circle>
+<g><rect x="984.0" y="70" width="196" height="150" rx="14" fill="#161616" stroke="#2b2b2b" stroke-width="2"><animate attributeName="stroke" values="#2b2b2b;#FE7701;#2b2b2b" dur="5s" begin="4s" repeatCount="indefinite"/></rect>
+<circle cx="1014.0" cy="102" r="16" fill="#FE7701"/><text x="1014.0" y="108" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16" font-weight="800" fill="#0d0d0d">5</text>
+<text x="1004.0" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="19" font-weight="700" fill="#f4f4f4">Bitcoin anchor</text>
+<text x="1004.0" y="178" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" fill="#9a9a9a">OP_RETURN root</text>
+<text x="1004.0" y="204" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="12" fill="#ff9e4d">41 bytes</text></g>
+</svg>

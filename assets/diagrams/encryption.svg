@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="100%" role="img" aria-label="Bitcode Encryption: ElGamal over secp256k1">
+<rect width="100%" height="100%" rx="18" fill="#FE7701"/>
+<rect x="30" y="40" width="270" height="220" rx="14" fill="#0d0d0d"/>
+<text x="52" y="80" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#FE7701">KEY</text>
+<text x="52" y="140" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#f2f2f2">sk = Bitcoin secret</text>
+<text x="52" y="180" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#ffb27a">P = sk·G  (BTC pubkey)</text>
+<path d="M306 150 l12 0" stroke="#0d0d0d" stroke-width="4"/>
+<rect x="322" y="40" width="270" height="220" rx="14" fill="#0d0d0d"/>
+<text x="344" y="80" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#FE7701">ENCRYPT</text>
+<text x="344" y="140" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#f2f2f2">r ← random</text>
+<text x="344" y="180" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#ffb27a">C = ( r·G , m·G + r·P )</text>
+<path d="M598 150 l12 0" stroke="#0d0d0d" stroke-width="4"/>
+<rect x="614" y="40" width="270" height="220" rx="14" fill="#0d0d0d"/>
+<text x="636" y="80" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#FE7701">COMPUTE</text>
+<text x="636" y="140" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#f2f2f2">C₁ ⊕ C₂ = Enc(m₁+m₂)</text>
+<text x="636" y="180" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#ffb27a">program never sees m</text>
+<path d="M890 150 l12 0" stroke="#0d0d0d" stroke-width="4"/>
+<rect x="906" y="40" width="270" height="220" rx="14" fill="#0d0d0d"/>
+<text x="928" y="80" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#FE7701">DECRYPT</text>
+<text x="928" y="140" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#f2f2f2">m·G = S − sk·R</text>
+<text x="928" y="180" font-family="SFMono-Regular,Consolas,Menlo,monospace" font-size="15" fill="#ffb27a">m via baby-step giant-step</text>
+</svg>

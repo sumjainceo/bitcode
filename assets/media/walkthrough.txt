@@ -1,0 +1,21 @@
+── 1. Bitcoin identity ───────────────────────────────
+creator btc pubkey   0324653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1c
+
+── 2. Bitcode manifest ───────────────────────────────
+manifest digest      1c135eb287dc861d1977ce9aa96bd4de1e2263f2f97ae7a3f242c6861101ce38
+
+── 3. Sign with the Bitcoin wallet (BIP-137) ─────────
+signature            27ad04f2194055e9923216bc2555f728…  ✔ verified
+
+── 4. Encrypted balances (BCE) ───────────────────────
+on-chain ciphertext  03c01d16a85cb1b85a40f1091a5707612e61383e22ae0f78…
+alice decrypts       750000
+bob decrypts         250000
+
+── 5. BTC pair ───────────────────────────────────────
+0.025 BTC buys       81783520 OPILL
+pair progress        10.22%
+
+── 6. Anchor to Bitcoin ──────────────────────────────
+OP_RETURN            6a29425443440100000011ccff63db69365e079a125e6d9c872229c7eb710152c17c215b1bfe8afb206c18
+inclusion proof      ✔ manifest is in epoch 17
