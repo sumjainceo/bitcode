@@ -1,0 +1,18 @@
+{
+  "$comment": "Cluster configuration. Addresses stay empty until a deployment is confirmed and recorded in docs/evidence.md.",
+  "programId": "3Urx51dnSm8DdzQxDgYWAqyEF8LQU3bDtGD56x3SifcH",
+  "clusters": {
+    "localnet": { "rpc": "http://127.0.0.1:8899", "btcMint": "", "anchorNetwork": "regtest" },
+    "devnet": { "rpc": "https://api.devnet.solana.com", "btcMint": "", "anchorNetwork": "signet" },
+    "mainnet-beta": { "rpc": "https://api.mainnet-beta.solana.com", "btcMint": "", "anchorNetwork": "mainnet" }
+  },
+  "fees": { "protocolBps": 50, "creatorBps": 50, "maxTotalBps": 500 },
+  "curve": {
+    "totalSupply": "1000000000",
+    "curveSupply": "800000000",
+    "liquidityReserve": "200000000",
+    "initialVirtualSats": 30000000,
+    "initialVirtualTokens": "1073000000",
+    "decimals": 6
+  }
+}
