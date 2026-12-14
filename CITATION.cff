@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Bitcode: Solana Tokens Encrypted to Bitcoin Keys"
+message: "If you use Bitcode or its specification, please cite it as below."
+type: software
+authors:
+  - name: "The Bitcode Authors"
+repository-code: "https://github.com/sumjainceo/bitcode"
+license: Apache-2.0
+version: 0.4.0
+date-released: 2026-12-14
+keywords:
+  - bitcoin
+  - solana
+  - elgamal
+  - secp256k1
+  - confidential-transfers
+  - bip-137
+abstract: >-
+  Bitcode is a scheme for issuing SPL tokens on Solana whose issuance is
+  authorized by a Bitcoin key, whose balances are exponential-ElGamal
+  ciphertexts over secp256k1 addressed to Bitcoin public keys, which are
+  priced against BTC from inception, and whose issuance records are
+  committed to the Bitcoin blockchain.
