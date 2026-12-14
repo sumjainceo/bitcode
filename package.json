@@ -1,0 +1,16 @@
+{
+  "name": "bitcode",
+  "private": true,
+  "version": "0.4.0",
+  "description": "Bitcode — Solana tokens encrypted to Bitcoin keys",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "bitcode": "node cli/dist/index.js",
+    "vectors": "cargo run -q -p bitcode-core --example vectors --all-features > test-vectors/vectors.json"
+  },
+  "engines": { "node": ">=20" }
+}
