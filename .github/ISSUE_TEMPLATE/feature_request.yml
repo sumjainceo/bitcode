@@ -1,0 +1,14 @@
+name: Feature request
+description: Propose an improvement to the Bitcode scheme or tooling
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: If it touches an encoding or the cryptography, describe the exact format.
