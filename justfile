@@ -43,6 +43,10 @@ media:
     python3 scripts/media/figures.py
     python3 scripts/media/render.py
 
+# Cut the README film from the three Higgsfield shots in DIR
+film DIR:
+    scripts/media/film.sh {{DIR}}
+
 # Supply-chain checks
 audit:
     cargo deny check
